@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRABU Official Exam Scheduler</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.95);
+            --primary: #1e3a8a;
+            --secondary: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 550px;
+            padding: 25px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .header h1 { font-size: 1.3rem; color: var(--primary); margin: 0; }
+        .header p { font-size: 0.8rem; font-weight: 600; color: #64748b; margin: 5px 0 0 0; }
+
+        .input-section { margin-bottom: 20px; }
+        label { display: block; font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; text-transform: uppercase; }
+        
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:focus { border-color: var(--primary); }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-main:active { transform: scale(0.98); }
+
+        #schedule-result {
+            display: none;
+            margin-top: 25px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .schedule-card {
+            background: white;
+            border: 1px solid #000;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .uni-banner { text-align: center; border-bottom: 1px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
+        .uni-banner h2 { font-size: 1rem; margin: 0; }
+
+        .exam-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .exam-row:last-child { border: none; }
+        .subj-detail { flex: 1; padding-right: 10px; }
+        .full-name { font-weight: 800; font-size: 0.85rem; color: #000; display: block; }
+        .paper-tag { font-size: 0.65rem; color: #475569; font-weight: 600; text-transform: uppercase; }
+        
+        .time-detail { text-align: right; min-width: 120px; }
+        .date { font-weight: 800; font-size: 0.85rem; color: var(--secondary); }
+        .sitting { font-size: 0.7rem; font-weight: 700; display: block; margin-top: 2px; }
+        .clock-time { font-size: 0.65rem; color: #475569; }
+
+        .footer-note { font-size: 0.6rem; text-align: center; color: #94a3b8; margin-top: 15px; }
+
+        .download-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+        .btn-dl { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; color: white; background: #059669; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>BRABU EXAM SCHEDULER</h1>
+        <p>CBCS 3rd Semester (Session 2024-2028)</p>
+    </div>
+
+    <div class="input-section">
+        <label>Major Course (MJC)</label>
+        <select id="mjc-sel"></select>
+
+        <label>Minor Course (MIC)</label>
+        <select id="mic-sel"></select>
+
+        <label>Multidisciplinary (MDC)</label>
+        <select id="mdc-sel"></select>
+    </div>
+
+    <button class="btn-main" onclick="generateSchedule()">GENERATE MY SCHEDULE</button>
+
+    <div id="schedule-result">
+        <div id="capture-area" class="schedule-card">
+            <div class="uni-banner">
+                <h2>BABASAHEB BHIMRAO AMBEDKAR BIHAR UNIVERSITY</h2>
+                <div style="font-size: 0.7rem; font-weight: 700;">Muzaffarpur (Bihar) - 842001</div>
+            </div>
+            <div id="list-container"></div>
+            <div class="footer-note">
+                Note: This is a system-generated schedule. Please cross-verify with official college notification.
+            </div>
+        </div>
+        <div class="download-actions">
+            <button class="btn-dl" onclick="downloadImage()">DOWNLOAD AS IMAGE (PNG)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Complete Accurate Data from Image
+    const db = {
+        mjc_groups: {
+            A: {name: "Group A", subjects: ["Political Science", "Chemistry", "Philosophy", "Maithili", "Home Science", "AIH&C", "English"]},
+            B: {name: "Group B", subjects: ["Geography", "Urdu", "Botany", "Electronics", "Persian", "Sanskrit", "Bangla", "LSW", "Accounting & Finance", "Economics"]},
+            C: {name: "Group C", subjects: ["Physics", "Hindi", "Mathematics", "Psychology", "Sociology", "Marketing"]},
+            D: {name: "Group D", subjects: ["History", "Music", "Bhojpuri", "Human Resource Management", "Zoology"]}
+        },
+        mjc_timetable: {
+            A: [{p: "MJC-3", d: "08-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}, {p: "MJC-4", d: "10-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}],
+            B: [{p: "MJC-3", d: "08-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}, {p: "MJC-4", d: "10-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}],
+            C: [{p: "MJC-3", d: "09-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}, {p: "MJC-4", d: "11-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}],
+            D: [{p: "MJC-3", d: "09-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}, {p: "MJC-4", d: "11-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}]
+        },
+        mic_timetable: {
+            E: {subjects: ["Philosophy", "Accounting & Finance", "Mathematics", "AIH&C", "Chemistry", "Economics", "Geography"], d: "12-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
+            F: {subjects: ["English", "Political Science", "Physics", "Persian", "LSW", "Bhojpuri", "Music", "Bangla"], d: "12-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"},
+            G: {subjects: ["History", "Human Resource Management", "Maithili", "Electronics"], d: "13-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
+            H: {subjects: ["Sociology", "Urdu", "Zoology", "Botany", "Psychology", "Sanskrit", "Hindi", "Marketing", "Home Science"], d: "13-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}
+        },
+        mdc_timetable: {
+            I: {subjects: ["Political Science", "Sociology", "History", "Psychology", "Physiology"], d: "14-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
+            J: {subjects: ["Hindi", "LSW", "Maithili", "Persian", "Music", "Mathematics"], d: "14-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"},
+            K: {subjects: ["English", "Urdu", "Bhojpuri", "Sanskrit", "Economics", "Geography", "Atmospheric & Space Science", "History and Philosophy of Science", "Acquaintance of Electrical and Electronic Appliances", "Mesoscopic Materials", "Sports Science", "Chemistry in Everyday Life"], d: "15-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
+            L: {subjects: ["Philosophy", "AIH&C", "Home Science", "Accounting & Finance", "Human Resource Management", "Marketing", "Electronics", "Horticultural Practices"], d: "15-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}
+        }
+    };
+
+    function init() {
+        const mjc = document.getElementById('mjc-sel');
+        const mic = document.getElementById('mic-sel');
+        const mdc = document.getElementById('mdc-sel');
+
+        // Populate MJC
+        Object.entries(db.mjc_groups).forEach(([grp, info]) => {
+            info.subjects.forEach(s => {
+                let opt = new Option(`${s} (Group ${grp})`, `${grp}|${s}`);
+                mjc.add(opt);
+            });
+        });
+
+        // Populate MIC
+        Object.entries(db.mic_timetable).forEach(([grp, info]) => {
+            info.subjects.forEach(s => mic.add(new Option(s, `${grp}|${s}`)));
+        });
+
+        // Populate MDC
+        Object.entries(db.mdc_timetable).forEach(([grp, info]) => {
+            info.subjects.forEach(s => mdc.add(new Option(s, `${grp}|${s}`)));
+        });
+    }
+
+    function generateSchedule() {
+        const [mjcGrp, mjcName] = document.getElementById('mjc-sel').value.split('|');
+        const [micGrp, micName] = document.getElementById('mic-sel').value.split('|');
+        const [mdcGrp, mdcName] = document.getElementById('mdc-sel').value.split('|');
+        
+        const list = document.getElementById('list-container');
+        list.innerHTML = '';
+        let finalItems = [];
+
+        // 1 & 2. MJC Papers
+        db.mjc_timetable[mjcGrp].forEach(p => finalItems.push({name: mjcName, paper: p.p, date: p.d, sit: p.s, time: p.t}));
+
+        // 3. MIC Paper
+        const mic = db.mic_timetable[micGrp];
+        finalItems.push({name: micName, paper: "MIC-3", date: mic.d, sit: mic.s, time: mic.t});
+
+        // 4. MDC Paper
+        const mdc = db.mdc_timetable[mdcGrp];
+        finalItems.push({name: mdcName, paper: "MDC-3", date: mdc.d, sit: mdc.s, time: mdc.t});
+
+        // 5. AEC Paper (Logic: MJC Groups A,B,C,D map to M,N,O,P)
+        const aecMapping = { A:'M', B:'N', C:'O', D:'P' };
+        const aecCode = aecMapping[mjcGrp];
+        const aecDate = (aecCode === 'M' || aecCode === 'N') ? "16-05-2026" : "17-05-2026";
+        const aecSit = (aecCode === 'M' || aecCode === 'O') ? "1st" : "2nd";
+        const aecTime = aecSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM";
+        finalItems.push({name: "Disaster Risk Management", paper: "AEC-3", date: aecDate, sit: aecSit, time: aecTime});
+
+        // 6. SEC Paper (Logic: Q,R,S,T mapping)
+        const secDate = (mjcGrp === 'A' || mjcGrp === 'B') ? "18-05-2026" : "19-05-2026";
+        const secSit = (mjcGrp === 'A' || mjcGrp === 'C') ? "1st" : "2nd";
+        const secTime = secSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM";
+        finalItems.push({name: "Communication in Professional Life", paper: "SEC-3", date: secDate, sit: secSit, time: secTime});
+
+        // Sort by Date
+        finalItems.sort((a,b) => new Date(a.date.split('-').reverse().join('-')) - new Date(b.date.split('-').reverse().join('-')));
+
+        // Render Rows
+        finalItems.forEach(item => {
+            list.innerHTML += `
+                <div class="exam-row">
+                    <div class="subj-detail">
+                        <span class="paper-tag">${item.paper}</span>
+                        <span class="full-name">${item.name}</span>
+                    </div>
+                    <div class="time-detail">
+                        <div class="date">${item.date}</div>
+                        <span class="sitting">${item.sit} Sitting</span>
+                        <span class="clock-time">${item.time}</span>
+                    </div>
+                </div>`;
+        });
+
+        document.getElementById('schedule-result').style.display = 'block';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    async function downloadImage() {
+        const element = document.getElementById('capture-area');
+        const canvas = await html2canvas(element, { scale: 3, useCORS: true });
+        const link = document.createElement('a');
+        link.download = 'BRABU_Schedule_Sadik.png';
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    }
+
+    init();
+</script>
+</body>
+</html>
+
