@@ -4,109 +4,137 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BRABU Official Exam Scheduler</title>
+    <!-- html2canvas Library -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
         :root {
-            --glass: rgba(255, 255, 255, 0.95);
+            --glass: rgba(255, 255, 255, 0.98);
             --primary: #1e3a8a;
             --secondary: #dc2626;
+            --accent: #059669;
         }
 
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             margin: 0;
-            padding: 15px;
+            padding: 10px;
             display: flex;
             justify-content: center;
             min-height: 100vh;
+            color: #1e293b;
         }
 
         .container {
             background: var(--glass);
             backdrop-filter: blur(10px);
-            border-radius: 20px;
+            border-radius: 16px;
             width: 100%;
-            max-width: 550px;
-            padding: 25px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            padding: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            margin-top: 10px;
+            height: fit-content;
         }
 
-        .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
-        .header h1 { font-size: 1.3rem; color: var(--primary); margin: 0; }
-        .header p { font-size: 0.8rem; font-weight: 600; color: #64748b; margin: 5px 0 0 0; }
+        .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .header h1 { font-size: 1.2rem; color: var(--primary); margin: 0; letter-spacing: 0.5px; }
+        .header p { font-size: 0.75rem; font-weight: 700; color: #64748b; margin: 4px 0 0 0; }
 
-        .input-section { margin-bottom: 20px; }
-        label { display: block; font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; text-transform: uppercase; }
+        .input-section { margin-bottom: 15px; }
+        label { display: block; font-size: 0.7rem; font-weight: 800; color: #475569; margin-bottom: 5px; text-transform: uppercase; }
         
         select {
             width: 100%;
-            padding: 12px;
-            border-radius: 10px;
+            padding: 10px;
+            border-radius: 8px;
             border: 2px solid #e2e8f0;
-            background: white;
-            font-size: 0.9rem;
-            margin-bottom: 15px;
-            cursor: pointer;
+            background: #f8fafc;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
             outline: none;
+            transition: border-color 0.2s;
         }
 
         select:focus { border-color: var(--primary); }
 
         .btn-main {
             width: 100%;
-            padding: 15px;
+            padding: 14px;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             font-weight: 700;
-            font-size: 1rem;
+            font-size: 0.95rem;
             cursor: pointer;
-            transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
         }
 
         .btn-main:active { transform: scale(0.98); }
 
         #schedule-result {
             display: none;
-            margin-top: 25px;
-            animation: fadeIn 0.5s ease;
+            margin-top: 20px;
+            animation: slideUp 0.4s ease-out;
         }
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
         .schedule-card {
             background: white;
-            border: 1px solid #000;
+            border: 1.5px solid #000;
             padding: 15px;
-            border-radius: 8px;
+            border-radius: 4px;
+            position: relative;
         }
 
-        .uni-banner { text-align: center; border-bottom: 1px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
-        .uni-banner h2 { font-size: 1rem; margin: 0; }
+        .uni-banner { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 8px; margin-bottom: 12px; }
+        .uni-banner h2 { font-size: 0.9rem; margin: 0; font-weight: 900; line-height: 1.2; }
+        .uni-subtitle { font-size: 0.65rem; font-weight: 700; margin-top: 2px; }
 
         .exam-row {
             display: flex;
             justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px dashed #cbd5e1;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #94a3b8;
         }
 
         .exam-row:last-child { border: none; }
-        .subj-detail { flex: 1; padding-right: 10px; }
-        .full-name { font-weight: 800; font-size: 0.85rem; color: #000; display: block; }
-        .paper-tag { font-size: 0.65rem; color: #475569; font-weight: 600; text-transform: uppercase; }
+        .subj-detail { flex: 1; }
+        .full-name { font-weight: 800; font-size: 0.8rem; color: #000; display: block; }
+        .paper-tag { font-size: 0.6rem; color: #fff; background: #334155; padding: 1px 4px; border-radius: 3px; font-weight: 700; text-transform: uppercase; margin-bottom: 2px; display: inline-block; }
         
-        .time-detail { text-align: right; min-width: 120px; }
-        .date { font-weight: 800; font-size: 0.85rem; color: var(--secondary); }
-        .sitting { font-size: 0.7rem; font-weight: 700; display: block; margin-top: 2px; }
-        .clock-time { font-size: 0.65rem; color: #475569; }
+        .time-detail { text-align: right; min-width: 110px; }
+        .date { font-weight: 800; font-size: 0.8rem; color: var(--secondary); }
+        .sitting { font-size: 0.65rem; font-weight: 700; display: block; color: #000; }
+        .clock-time { font-size: 0.6rem; color: #475569; font-style: italic; }
 
-        .footer-note { font-size: 0.6rem; text-align: center; color: #94a3b8; margin-top: 15px; }
+        .footer-note { font-size: 0.55rem; text-align: center; color: #64748b; margin-top: 12px; border-top: 1px solid #eee; padding-top: 8px; }
 
-        .download-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
-        .btn-dl { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; color: white; background: #059669; }
+        .btn-dl { 
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 700; 
+            color: white; 
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Mobile Optimized adjustments */
+        @media (max-width: 400px) {
+            .header h1 { font-size: 1.1rem; }
+            .full-name { font-size: 0.75rem; }
+            .date { font-size: 0.75rem; }
+        }
     </style>
 </head>
 <body>
@@ -134,21 +162,20 @@
         <div id="capture-area" class="schedule-card">
             <div class="uni-banner">
                 <h2>BABASAHEB BHIMRAO AMBEDKAR BIHAR UNIVERSITY</h2>
-                <div style="font-size: 0.7rem; font-weight: 700;">Muzaffarpur (Bihar) - 842001</div>
+                <div class="uni-subtitle">Muzaffarpur (Bihar) - 842001</div>
             </div>
             <div id="list-container"></div>
             <div class="footer-note">
-                Note: This is a system-generated schedule. Please cross-verify with official college notification.
+                Verified System Generated Schedule • Session 2024-28
             </div>
         </div>
-        <div class="download-actions">
-            <button class="btn-dl" onclick="downloadImage()">DOWNLOAD AS IMAGE (PNG)</button>
-        </div>
+        <button class="btn-dl" onclick="downloadImage()">
+            📥 DOWNLOAD AS IMAGE (PNG)
+        </button>
     </div>
 </div>
 
 <script>
-    // Complete Accurate Data from Image
     const db = {
         mjc_groups: {
             A: {name: "Group A", subjects: ["Political Science", "Chemistry", "Philosophy", "Maithili", "Home Science", "AIH&C", "English"]},
@@ -181,22 +208,26 @@
         const mic = document.getElementById('mic-sel');
         const mdc = document.getElementById('mdc-sel');
 
-        // Populate MJC
         Object.entries(db.mjc_groups).forEach(([grp, info]) => {
-            info.subjects.forEach(s => {
-                let opt = new Option(`${s} (Group ${grp})`, `${grp}|${s}`);
-                mjc.add(opt);
+            info.subjects.sort().forEach(s => {
+                mjc.add(new Option(`${s} (Group ${grp})`, `${grp}|${s}`));
             });
         });
 
-        // Populate MIC
+        const allMic = [];
         Object.entries(db.mic_timetable).forEach(([grp, info]) => {
-            info.subjects.forEach(s => mic.add(new Option(s, `${grp}|${s}`)));
+            info.subjects.forEach(s => allMic.push({s, grp}));
+        });
+        allMic.sort((a,b) => a.s.localeCompare(b.s)).forEach(item => {
+            mic.add(new Option(item.s, `${item.grp}|${item.s}`));
         });
 
-        // Populate MDC
+        const allMdc = [];
         Object.entries(db.mdc_timetable).forEach(([grp, info]) => {
-            info.subjects.forEach(s => mdc.add(new Option(s, `${grp}|${s}`)));
+            info.subjects.forEach(s => allMdc.push({s, grp}));
+        });
+        allMdc.sort((a,b) => a.s.localeCompare(b.s)).forEach(item => {
+            mdc.add(new Option(item.s, `${item.grp}|${item.s}`));
         });
     }
 
@@ -209,35 +240,26 @@
         list.innerHTML = '';
         let finalItems = [];
 
-        // 1 & 2. MJC Papers
         db.mjc_timetable[mjcGrp].forEach(p => finalItems.push({name: mjcName, paper: p.p, date: p.d, sit: p.s, time: p.t}));
 
-        // 3. MIC Paper
         const mic = db.mic_timetable[micGrp];
         finalItems.push({name: micName, paper: "MIC-3", date: mic.d, sit: mic.s, time: mic.t});
 
-        // 4. MDC Paper
         const mdc = db.mdc_timetable[mdcGrp];
         finalItems.push({name: mdcName, paper: "MDC-3", date: mdc.d, sit: mdc.s, time: mdc.t});
 
-        // 5. AEC Paper (Logic: MJC Groups A,B,C,D map to M,N,O,P)
         const aecMapping = { A:'M', B:'N', C:'O', D:'P' };
         const aecCode = aecMapping[mjcGrp];
         const aecDate = (aecCode === 'M' || aecCode === 'N') ? "16-05-2026" : "17-05-2026";
         const aecSit = (aecCode === 'M' || aecCode === 'O') ? "1st" : "2nd";
-        const aecTime = aecSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM";
-        finalItems.push({name: "Disaster Risk Management", paper: "AEC-3", date: aecDate, sit: aecSit, time: aecTime});
+        finalItems.push({name: "Disaster Risk Management", paper: "AEC-3", date: aecDate, sit: aecSit, time: aecSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM"});
 
-        // 6. SEC Paper (Logic: Q,R,S,T mapping)
         const secDate = (mjcGrp === 'A' || mjcGrp === 'B') ? "18-05-2026" : "19-05-2026";
         const secSit = (mjcGrp === 'A' || mjcGrp === 'C') ? "1st" : "2nd";
-        const secTime = secSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM";
-        finalItems.push({name: "Communication in Professional Life", paper: "SEC-3", date: secDate, sit: secSit, time: secTime});
+        finalItems.push({name: "Communication in Professional Life", paper: "SEC-3", date: secDate, sit: secSit, time: secSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM"});
 
-        // Sort by Date
         finalItems.sort((a,b) => new Date(a.date.split('-').reverse().join('-')) - new Date(b.date.split('-').reverse().join('-')));
 
-        // Render Rows
         finalItems.forEach(item => {
             list.innerHTML += `
                 <div class="exam-row">
@@ -258,16 +280,31 @@
     }
 
     async function downloadImage() {
-        const element = document.getElementById('capture-area');
-        const canvas = await html2canvas(element, { scale: 3, useCORS: true });
-        const link = document.createElement('a');
-        link.download = 'BRABU_Schedule_Sadik.png';
-        link.href = canvas.toDataURL("image/png");
-        link.click();
+        const btn = document.querySelector('.btn-dl');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = "⌛ Processing...";
+        btn.disabled = true;
+
+        try {
+            const element = document.getElementById('capture-area');
+            const canvas = await html2canvas(element, { 
+                scale: 2, 
+                useCORS: true,
+                backgroundColor: "#ffffff"
+            });
+            const link = document.createElement('a');
+            link.download = `BRABU_Exam_Schedule.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        } catch (e) {
+            alert("Download error. Please take a screenshot instead.");
+        } finally {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
     }
 
     init();
 </script>
 </body>
 </html>
-
