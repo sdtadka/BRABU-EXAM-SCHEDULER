@@ -38,7 +38,7 @@
 
         .input-section { margin-bottom: 20px; }
         label { display: block; font-size: 0.75rem; font-weight: 800; color: #334155; margin-bottom: 6px; text-transform: uppercase; }
-        
+
         select {
             width: 100%;
             padding: 12px;
@@ -85,6 +85,7 @@
 
         .uni-banner { text-align: center; border-bottom: 1px solid #000; padding-bottom: 10px; margin-bottom: 15px; }
         .uni-banner h2 { font-size: 1rem; margin: 0; }
+        .uni-banner h3 { font-size: 0.8rem; margin: 4px 0 0 0; color: var(--primary); }
 
         .exam-row {
             display: flex;
@@ -97,7 +98,8 @@
         .subj-detail { flex: 1; padding-right: 10px; }
         .full-name { font-weight: 800; font-size: 0.85rem; color: #000; display: block; }
         .paper-tag { font-size: 0.65rem; color: #475569; font-weight: 600; text-transform: uppercase; }
-        
+        .extra-note { font-size: 0.62rem; color: #059669; font-weight: 600; display: block; margin-top: 2px; }
+
         .time-detail { text-align: right; min-width: 120px; }
         .date { font-weight: 800; font-size: 0.85rem; color: var(--secondary); }
         .sitting { font-size: 0.7rem; font-weight: 700; display: block; margin-top: 2px; }
@@ -107,6 +109,12 @@
 
         .download-actions { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
         .btn-dl { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; color: white; background: #059669; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .input-section, .btn-main, .download-actions { display: none !important; }
+            .container { box-shadow: none; max-width: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -114,7 +122,7 @@
 <div class="container">
     <div class="header">
         <h1>BRABU EXAM SCHEDULER</h1>
-        <p>CBCS 3rd Semester (Session 2024-2028)</p>
+        <p>CBCS 2nd Semester (Session 2025-2029)</p>
     </div>
 
     <div class="input-section">
@@ -135,44 +143,75 @@
             <div class="uni-banner">
                 <h2>BABASAHEB BHIMRAO AMBEDKAR BIHAR UNIVERSITY</h2>
                 <div style="font-size: 0.7rem; font-weight: 700;">Muzaffarpur (Bihar) - 842001</div>
+                <h3>Examination Programme for UG (CBCS) — 2nd Semester Examination 2026</h3>
             </div>
             <div id="list-container"></div>
             <div class="footer-note">
-                Note: This is a system-generated schedule. Please cross-verify with official college notification.
+                Note: This is a system-generated schedule based on Memo No. C/590 dated 31/07/2026. Please cross-verify with official college notification.
             </div>
         </div>
         <div class="download-actions">
             <button class="btn-dl" onclick="downloadImage()">DOWNLOAD AS IMAGE (PNG)</button>
+            <button class="btn-dl" style="background:#1e3a8a" onclick="window.print()">PRINT SCHEDULE</button>
         </div>
     </div>
 </div>
 
 <script>
-    // Complete Accurate Data from Image
+    // Accurate data transcribed from official notice (Memo C/590, dated 31/07/2026)
+    const T1 = "9:00 AM To 12:00 PM";
+    const T2 = "02:00 PM To 05:00 PM";
+
     const db = {
         mjc_groups: {
-            A: {name: "Group A", subjects: ["Political Science", "Chemistry", "Philosophy", "Maithili", "Home Science", "AIH&C", "English"]},
-            B: {name: "Group B", subjects: ["Geography", "Urdu", "Botany", "Electronics", "Persian", "Sanskrit", "Bangla", "LSW", "Accounting & Finance", "Economics"]},
-            C: {name: "Group C", subjects: ["Physics", "Hindi", "Mathematics", "Psychology", "Sociology", "Marketing"]},
-            D: {name: "Group D", subjects: ["History", "Music", "Bhojpuri", "Human Resource Management", "Zoology"]}
+            A: { subjects: ["History", "Mathematics", "Chemistry", "AIH&C"] },
+            B: { subjects: ["Hindi", "Zoology", "Urdu", "Sanskrit", "Bangla", "Persian", "Maithili", "Bhojpuri", "L.S.W.", "Electronics", "English", "Sociology"] },
+            C: { subjects: ["Political Science", "Psychology", "Physics", "Marketing", "Human Resource Management"] },
+            D: { subjects: ["Geography", "Economics", "Home Science", "Accounting & Finance", "Botany", "Philosophy", "Music"] }
         },
         mjc_timetable: {
-            A: [{p: "MJC-3", d: "08-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}, {p: "MJC-4", d: "10-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}],
-            B: [{p: "MJC-3", d: "08-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}, {p: "MJC-4", d: "10-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}],
-            C: [{p: "MJC-3", d: "09-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}, {p: "MJC-4", d: "11-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"}],
-            D: [{p: "MJC-3", d: "09-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}, {p: "MJC-4", d: "11-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}]
+            A: { d: "11-08-2026", s: "1st", t: T1 },
+            B: { d: "11-08-2026", s: "2nd", t: T2 },
+            C: { d: "12-08-2026", s: "1st", t: T1 },
+            D: { d: "12-08-2026", s: "2nd", t: T2 }
         },
         mic_timetable: {
-            E: {subjects: ["Philosophy", "Accounting & Finance", "Mathematics", "AIH&C", "Chemistry", "Economics", "Geography"], d: "12-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
-            F: {subjects: ["English", "Political Science", "Physics", "Persian", "LSW", "Bhojpuri", "Music", "Bangla"], d: "12-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"},
-            G: {subjects: ["History", "Human Resource Management", "Maithili", "Electronics"], d: "13-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
-            H: {subjects: ["Sociology", "Urdu", "Zoology", "Botany", "Psychology", "Sanskrit", "Hindi", "Marketing", "Home Science"], d: "13-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}
+            E: { subjects: ["History"], d: "13-08-2026", s: "1st", t: T1 },
+            F: { subjects: ["Political Science", "Zoology", "Bhojpuri", "Urdu", "Accounting & Finance", "Electronics", "Sanskrit"], d: "13-08-2026", s: "2nd", t: T2 },
+            G: { subjects: ["Philosophy", "English", "Psychology", "Persian", "Maithili", "Sociology", "Marketing", "Chemistry", "L.S.W.", "AIH&C"], d: "14-08-2026", s: "1st", t: T1 },
+            H: { subjects: ["Geography", "Home Science", "Botany", "Economics", "Hindi", "Music", "Human Resource Management", "Physics", "Mathematics"], d: "14-08-2026", s: "2nd", t: T2 }
         },
         mdc_timetable: {
-            I: {subjects: ["Political Science", "Sociology", "History", "Psychology", "Physiology"], d: "14-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
-            J: {subjects: ["Hindi", "LSW", "Maithili", "Persian", "Music", "Mathematics"], d: "14-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"},
-            K: {subjects: ["English", "Urdu", "Bhojpuri", "Sanskrit", "Economics", "Geography", "Atmospheric & Space Science", "History and Philosophy of Science", "Acquaintance of Electrical and Electronic Appliances", "Mesoscopic Materials", "Sports Science", "Chemistry in Everyday Life"], d: "15-05-2026", s: "1st", t: "9:00 AM To 12:00 PM"},
-            L: {subjects: ["Philosophy", "AIH&C", "Home Science", "Accounting & Finance", "Human Resource Management", "Marketing", "Electronics", "Horticultural Practices"], d: "15-05-2026", s: "2nd", t: "1:00 PM To 4:00 PM"}
+            I: { subjects: ["Hindi", "Inorganic Chemistry: Atomic Structure and Chemical Bonding", "Fundamentals of Organic Chemistry, Biomolecules and Cell Biology", "Physics Around Us", "L.S.W."], d: "18-08-2026", s: "1st", t: T1 },
+            J: { subjects: ["English", "Economics", "Geography", "Home Science", "Crystallography"], d: "18-08-2026", s: "2nd", t: T2 },
+            K: { subjects: ["History", "Sociology", "Psychology", "Urdu", "Marketing", "Music", "Sanskrit", "Diversity of Chordates", "Accounting & Finance"], d: "19-08-2026", s: "1st", t: T1 },
+            L: { subjects: ["Human Resource Management", "Mathematics", "AIH&C", "Political Science"], d: "19-08-2026", s: "2nd", t: T2 },
+            M: { subjects: ["Philosophy", "Bhojpuri", "Persian", "Bangla", "Maithili"], d: "20-08-2026", s: "1st", t: T1 }
+        },
+        // Papers tied to the MJC group selected
+        vac1_timetable: { // Constitutional Values and Fundamental Duties
+            A: { d: "21-08-2026", s: "1st", t: T1 },
+            B: { d: "21-08-2026", s: "2nd", t: T2 },
+            C: { d: "25-08-2026", s: "1st", t: T1 },
+            D: { d: "25-08-2026", s: "2nd", t: T2 }
+        },
+        vac2_timetable: { // Yoga Philosophy and Practice
+            A: { d: "27-08-2026", s: "1st", t: T1 },
+            B: { d: "27-08-2026", s: "2nd", t: T2 },
+            C: { d: "29-08-2026", s: "1st", t: T1 },
+            D: { d: "29-08-2026", s: "2nd", t: T2, extra: "+ Emotional Intelligence (All Major Groups)" }
+        },
+        sec_timetable: { // Personality Development and Communication
+            A: { d: "31-08-2026", s: "1st", t: T1 },
+            B: { d: "31-08-2026", s: "2nd", t: T2 },
+            C: { d: "01-09-2026", s: "1st", t: T1 },
+            D: { d: "01-09-2026", s: "2nd", t: T2, extra: "+ Big Data Analysis / Business Communication / Intro to Cloud Computing (AWS) / Script Writing (All Major Groups)" }
+        },
+        aec_timetable: { // Environmental Science
+            A: { d: "02-09-2026", s: "1st", t: T1 },
+            B: { d: "02-09-2026", s: "2nd", t: T2 },
+            C: { d: "03-09-2026", s: "1st", t: T1 },
+            D: { d: "03-09-2026", s: "2nd", t: T2 }
         }
     };
 
@@ -181,69 +220,75 @@
         const mic = document.getElementById('mic-sel');
         const mdc = document.getElementById('mdc-sel');
 
-        // Populate MJC
         Object.entries(db.mjc_groups).forEach(([grp, info]) => {
-            info.subjects.forEach(s => {
-                let opt = new Option(`${s} (Group ${grp})`, `${grp}|${s}`);
-                mjc.add(opt);
-            });
+            info.subjects.forEach(s => mjc.add(new Option(`${s} (Group ${grp})`, `${grp}|${s}`)));
         });
 
-        // Populate MIC
         Object.entries(db.mic_timetable).forEach(([grp, info]) => {
-            info.subjects.forEach(s => mic.add(new Option(s, `${grp}|${s}`)));
+            info.subjects.forEach(s => mic.add(new Option(`${s} (Group ${grp})`, `${grp}|${s}`)));
         });
 
-        // Populate MDC
         Object.entries(db.mdc_timetable).forEach(([grp, info]) => {
-            info.subjects.forEach(s => mdc.add(new Option(s, `${grp}|${s}`)));
+            info.subjects.forEach(s => mdc.add(new Option(`${s} (Group ${grp})`, `${grp}|${s}`)));
         });
+    }
+
+    function toISODate(d) {
+        // d is DD-MM-YYYY
+        return d.split('-').reverse().join('-');
     }
 
     function generateSchedule() {
         const [mjcGrp, mjcName] = document.getElementById('mjc-sel').value.split('|');
         const [micGrp, micName] = document.getElementById('mic-sel').value.split('|');
         const [mdcGrp, mdcName] = document.getElementById('mdc-sel').value.split('|');
-        
+
         const list = document.getElementById('list-container');
         list.innerHTML = '';
         let finalItems = [];
 
-        // 1 & 2. MJC Papers
-        db.mjc_timetable[mjcGrp].forEach(p => finalItems.push({name: mjcName, paper: p.p, date: p.d, sit: p.s, time: p.t}));
+        // MJC paper
+        const mjcInfo = db.mjc_timetable[mjcGrp];
+        finalItems.push({ name: mjcName, paper: "MJC", date: mjcInfo.d, sit: mjcInfo.s, time: mjcInfo.t });
 
-        // 3. MIC Paper
-        const mic = db.mic_timetable[micGrp];
-        finalItems.push({name: micName, paper: "MIC-3", date: mic.d, sit: mic.s, time: mic.t});
+        // MIC paper
+        const micInfo = db.mic_timetable[micGrp];
+        finalItems.push({ name: micName, paper: "MIC", date: micInfo.d, sit: micInfo.s, time: micInfo.t });
 
-        // 4. MDC Paper
-        const mdc = db.mdc_timetable[mdcGrp];
-        finalItems.push({name: mdcName, paper: "MDC-3", date: mdc.d, sit: mdc.s, time: mdc.t});
+        // MDC paper
+        const mdcInfo = db.mdc_timetable[mdcGrp];
+        finalItems.push({ name: mdcName, paper: "MDC", date: mdcInfo.d, sit: mdcInfo.s, time: mdcInfo.t });
 
-        // 5. AEC Paper (Logic: MJC Groups A,B,C,D map to M,N,O,P)
-        const aecMapping = { A:'M', B:'N', C:'O', D:'P' };
-        const aecCode = aecMapping[mjcGrp];
-        const aecDate = (aecCode === 'M' || aecCode === 'N') ? "16-05-2026" : "17-05-2026";
-        const aecSit = (aecCode === 'M' || aecCode === 'O') ? "1st" : "2nd";
-        const aecTime = aecSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM";
-        finalItems.push({name: "Disaster Risk Management", paper: "AEC-3", date: aecDate, sit: aecSit, time: aecTime});
+        // VAC1 - Constitutional Values and Fundamental Duties (based on MJC group)
+        const vac1 = db.vac1_timetable[mjcGrp];
+        finalItems.push({ name: "Constitutional Values and Fundamental Duties", paper: "VAC", date: vac1.d, sit: vac1.s, time: vac1.t });
 
-        // 6. SEC Paper (Logic: Q,R,S,T mapping)
-        const secDate = (mjcGrp === 'A' || mjcGrp === 'B') ? "18-05-2026" : "19-05-2026";
-        const secSit = (mjcGrp === 'A' || mjcGrp === 'C') ? "1st" : "2nd";
-        const secTime = secSit === "1st" ? "9:00 AM To 12:00 PM" : "1:00 PM To 4:00 PM";
-        finalItems.push({name: "Communication in Professional Life", paper: "SEC-3", date: secDate, sit: secSit, time: secTime});
+        // VAC2 - Yoga Philosophy and Practice (based on MJC group)
+        const vac2 = db.vac2_timetable[mjcGrp];
+        finalItems.push({ name: "Yoga Philosophy and Practice", paper: "VAC", date: vac2.d, sit: vac2.s, time: vac2.t, extra: vac2.extra });
 
-        // Sort by Date
-        finalItems.sort((a,b) => new Date(a.date.split('-').reverse().join('-')) - new Date(b.date.split('-').reverse().join('-')));
+        // SEC - Personality Development and Communication (based on MJC group)
+        const sec = db.sec_timetable[mjcGrp];
+        finalItems.push({ name: "Personality Development and Communication", paper: "SEC", date: sec.d, sit: sec.s, time: sec.t, extra: sec.extra });
 
-        // Render Rows
+        // AEC - Environmental Science (based on MJC group)
+        const aec = db.aec_timetable[mjcGrp];
+        finalItems.push({ name: "Environmental Science", paper: "AEC", date: aec.d, sit: aec.s, time: aec.t });
+
+        // Sort by date, then by sitting
+        finalItems.sort((a, b) => {
+            const dcmp = new Date(toISODate(a.date)) - new Date(toISODate(b.date));
+            if (dcmp !== 0) return dcmp;
+            return a.sit === "1st" ? -1 : 1;
+        });
+
         finalItems.forEach(item => {
             list.innerHTML += `
                 <div class="exam-row">
                     <div class="subj-detail">
                         <span class="paper-tag">${item.paper}</span>
                         <span class="full-name">${item.name}</span>
+                        ${item.extra ? `<span class="extra-note">${item.extra}</span>` : ''}
                     </div>
                     <div class="time-detail">
                         <div class="date">${item.date}</div>
@@ -261,7 +306,7 @@
         const element = document.getElementById('capture-area');
         const canvas = await html2canvas(element, { scale: 3, useCORS: true });
         const link = document.createElement('a');
-        link.download = 'BRABU_Schedule_Sadik.png';
+        link.download = 'BRABU_Schedule_2025-2029.png';
         link.href = canvas.toDataURL("image/png");
         link.click();
     }
@@ -270,4 +315,3 @@
 </script>
 </body>
 </html>
-
